@@ -138,6 +138,12 @@ svg text{fill:var(--mute);font-size:9px}
   이 앱은 기록과 참고 정보를 제공하며 진단이나 처방을 대신하지 않아요. 급여량은 일반적인 계산식에 따른 출발점이고 개체마다 다를 수 있어요. 2~4주 체중 변화를 보며 조절하고, 질환이 있거나 평소와 다른 증상이 이어지면 수의사와 상담하세요.
 </section>
 
+<section class="card ad" id="ad" hidden>
+  <p id="adLead"></p>
+  <a class="adbox" id="adBox" target="_blank" rel="sponsored noopener noreferrer"><div class="adem" id="adEm"></div><div class="adtt" id="adTt"></div></a>
+  <a class="btn" id="adLink" target="_blank" rel="sponsored noopener noreferrer"></a>
+  <p class="fine">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</section>
 <p class="cr">© 2026 일문일도 · 무단 복제·재배포 금지</p>
 </div>
 <div id="toast"></div>
@@ -147,6 +153,8 @@ svg text{fill:var(--mute);font-size:9px}
 'use strict';
 /* ====== 설정 ====== */
 var SP = {"key": "dog", "emoji": "🐶", "petWord": "강아지", "accent": "#4facfe", "stages": [["young", "12개월 미만"], ["adult", "성견 (1~6세)"], ["senior", "노령견 (7세+)"]], "activities": [["low", "적음 (산책 30분 미만)"], ["mid", "보통"], ["high", "많음 (1시간 이상)"]], "neuterBase": 1.6, "intactBase": 1.8, "lossFactor": 1.0, "seniorMult": 0.9, "kcalDry": 3700, "kcalWet": 1000, "feedType": "dry", "wetShare": 30, "meals": 2, "minKg": 0.5, "maxKg": 100, "questions": [{"id": "appetite", "label": "식욕", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "less", "l": "줄었어요", "bad": true}, {"v": "more", "l": "늘었어요", "bad": true}]}, {"id": "stool", "label": "배변", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "loose", "l": "묽거나 변비예요", "bad": true}]}, {"id": "energy", "label": "활력", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "low", "l": "처지거나 잠이 늘었어요", "bad": true}]}, {"id": "water", "label": "물 마시는 양", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "more", "l": "늘었어요", "bad": true}, {"v": "less", "l": "줄었어요", "bad": true}]}, {"id": "itch", "label": "긁기 · 눈물", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "more", "l": "늘었어요", "bad": true}]}, {"id": "gait", "label": "걸음", "opts": [{"v": "same", "l": "평소와 같아요"}, {"v": "bad", "l": "절뚝이거나 불편해해요", "bad": true}]}]};
+/* 쿠팡 파트너스: 발급받은 링크를 url에 넣으면 맨 아래에 표시됩니다 */
+var COUPANG = {"url": "https://link.coupang.com/a/im0TjCbI0i", "image": "", "emoji": "⚖️ 🐶 🦴", "title": "반려동물 체중계 · 저울", "lead": ""};
 
 /* ====== 유틸 ====== */
 var DOW=['일','월','화','수','목','금','토'], ICSDOW=['SU','MO','TU','WE','TH','FR','SA'];
@@ -409,9 +417,30 @@ function renderReminder(){
   $('rTime').value=state.reminder.time;
 }
 
+function renderAd(){
+  var local=(location.protocol==='file:'||location.hostname==='localhost'||location.hostname==='127.0.0.1');
+  if(!COUPANG.url&&!local){$('ad').hidden=true;return;}
+  $('ad').hidden=false;
+  $('adLead').textContent=COUPANG.lead||'';$('adLead').hidden=!COUPANG.lead;
+  var em=$('adEm');em.textContent='';
+  if(COUPANG.image){
+    var img=document.createElement('img');
+    img.src=COUPANG.image;img.alt=COUPANG.title;img.loading='lazy';img.referrerPolicy='no-referrer';
+    em.appendChild(img);
+  }else{em.textContent=COUPANG.emoji||'⚖️';}
+  $('adTt').textContent=COUPANG.title;
+  var a=$('adLink'),box=$('adBox');
+  a.textContent=COUPANG.title+' 보러가기';
+  if(COUPANG.url){a.href=COUPANG.url;box.href=COUPANG.url;}
+  else{
+    a.removeAttribute('href');box.removeAttribute('href');
+    a.textContent='[미리보기] 쿠팡 파트너스 링크를 COUPANG.url에 넣어 주세요';a.style.opacity='.6';
+  }
+}
+
 function renderAll(){
   $('hEm').textContent=SP.emoji;
-  renderStatus();renderProfile();renderFeed();renderWeight();renderAlerts();renderReminder();
+  renderStatus();renderProfile();renderFeed();renderWeight();renderAlerts();renderReminder();renderAd();
 }
 
 /* ====== 체크인 ====== */
